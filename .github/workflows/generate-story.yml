@@ -1,0 +1,42 @@
+
+name: Generate Fact To Know Story
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: Choose story format
+        required: true
+        default: long
+        type: choice
+        options:
+          - short
+          - long
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate mystery story
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate_story.py "${{ inputs.format }}"
+
+      - name: Save story
+        uses: actions/upload-artifact@v4
+        with:
+          name: fact-to-know-story
+          path: output/*.md
+          retention-days: 7
